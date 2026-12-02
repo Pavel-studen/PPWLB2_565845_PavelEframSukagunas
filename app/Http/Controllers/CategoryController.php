@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
@@ -11,7 +14,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = \App\Models\Category::all();
+        $categories = Category::all();
         return view('posts.categories.index', compact('categories'));
     }
 
@@ -28,7 +31,17 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|max:255|unique:categories,name',
+            'slug' => 'required|max:255|unique:categories,slug',
+        ]);
+        $validated['slug'] = Str::slug($validated['slug']);
+        Category::create($validated);
+
+        Cache::forget('portfolio.categories');
+        Cache::forget('portfolio.featured');
+
+        return redirect()->route('post.categories.index')->with('success', 'Category successfully created.');
     }
 
     /**
@@ -52,7 +65,18 @@ class CategoryController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|max:255|unique:categories,name,' . $id,
+            'slug' => 'required|max:255|unique:categories,slug,' . $id,
+        ]);
+        $validated['slug'] = Str::slug($validated['slug']);
+        $category = Category::findOrFail($id);
+        $category->update($validated);
+
+        Cache::forget('portfolio.categories');
+        Cache::forget('portfolio.featured');
+
+        return redirect()->route('post.categories.index')->with('success', 'Category successfully updated.');
     }
 
     /**
@@ -60,6 +84,12 @@ class CategoryController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $category = Category::findOrFail($id);
+        $category->delete();
+
+        Cache::forget('portfolio.categories');
+        Cache::forget('portfolio.featured');
+
+        return redirect()->route('post.categories.index')->with('success', 'Category successfully deleted.');
     }
 }
