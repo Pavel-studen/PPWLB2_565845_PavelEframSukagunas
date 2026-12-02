@@ -7,6 +7,7 @@ use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Intervention\Image\Laravel\Facades\Image;
 
 class ProjectController extends Controller
@@ -79,6 +80,8 @@ class ProjectController extends Controller
         $project = Project::create($validated);
         $project->technologies()->attach($technologyIds);
 
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('post.projects.index')->with('success', 'Project successfully created.');
     }
 
@@ -106,6 +109,8 @@ class ProjectController extends Controller
 
         $project->update($validated);
 
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('post.projects.index')->with('success', 'Project successfully updated.');
     }
 
@@ -120,6 +125,8 @@ class ProjectController extends Controller
         }
 
         $project->delete();
+
+        Cache::forget('portfolio.featured');
 
         return redirect()->route('post.projects.index')->with('success', 'Project deleted.');
     }

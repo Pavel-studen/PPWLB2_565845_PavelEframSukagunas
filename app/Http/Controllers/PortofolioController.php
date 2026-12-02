@@ -4,13 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\Skill;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class PortofolioController extends Controller
 {
     public function home()
     {
-        return view('posts.projects.home');
+        $featured = Cache::remember('portfolio.featured', 1800, fn () =>
+            Project::with('category')
+                ->where('status', 'published')
+                ->where('is_featured', true)
+                ->latest()->take(6)->get());
+        
+        $skills = Cache::remember('portfolio.skills', 3600, fn () =>
+            Skill::orderBy('name')->get());
+
+        return view('posts.projects.home', compact('featured', 'skills'));
     }
 
     public function about()
@@ -46,9 +57,10 @@ class PortofolioController extends Controller
 
         $projects = $query->paginate(9)->withQueryString();
 
-        $categories = Category::orderBy('name')->get();
+        $categories = Cache::remember('portfolio.categories', 3600, fn () =>
+            Category::orderBy('name')->get());
 
-        return view('projects', compact('projects', 'categories'));
+        return view('posts.projects.projects', compact('projects', 'categories'));
     }
 
     public function show(\App\Models\Project $project)
