@@ -15,7 +15,8 @@ class ProjectResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'title' => $this->title,
+            'id' => $this->id,
+            'name' => $this->name,
             'slug' => $this->slug,
             'summary' => $this->short_description,
             'thumbnail' => $this->thumbnail ? asset('storage/'.$this->thumbnail) : null,
