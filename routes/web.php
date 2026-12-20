@@ -42,10 +42,10 @@ Route::prefix('post')->name('post.')->middleware(['auth'])->group(function(){
     Route::patch('projects/{project}/gallery/{image}/caption', [ProjectGalleryController::class, 'updateCaption'])->name('projects.gallery.caption');
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile/edit', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/edit', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');

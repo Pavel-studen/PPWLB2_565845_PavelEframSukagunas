@@ -46,6 +46,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect('dashboard', 302, [], false);
+        return redirect('/post/dashboard'); // redirect('dashboard', 302, [], false)
     }
 }
